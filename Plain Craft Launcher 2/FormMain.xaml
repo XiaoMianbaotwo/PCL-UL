@@ -22,7 +22,7 @@
             CaptionHeight="0"
             UseAeroCaptionButtons="False"
             ResizeBorderThickness="0"
-            CornerRadius="12"
+            CornerRadius="0"
             GlassFrameThickness="0" />
     </WindowChrome.WindowChrome>
     <Grid SnapsToDevicePixels="True" UseLayoutRounding="True">
@@ -100,10 +100,8 @@
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
-        <Border x:Name="PanBack" Margin="10">
-            <Border.Clip>
-                <RectangleGeometry x:Name="RectForm" RadiusX="6" RadiusY="6" />
-            </Border.Clip>
+        <!-- 【修复】取消 10px 外围留白与圆角裁剪，内容直接铺满窗口，避免四周露出白色底色 -->
+        <Border x:Name="PanBack" Margin="0">
             <Grid x:Name="PanForm" SnapsToDevicePixels="False" UseLayoutRounding="False">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

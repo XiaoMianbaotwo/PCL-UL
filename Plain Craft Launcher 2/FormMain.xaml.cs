@@ -631,8 +631,6 @@ public partial class FormMain
 
         if (PanBack is not null)
         {
-            RectForm.Rect = new Rect(0d, 0d, PanBack.ActualWidth, PanBack.ActualHeight);
-
             var formWidth = PanBack.ActualWidth + 0.001d;
             var formHeight = PanBack.ActualHeight + 0.001d;
 
@@ -1354,25 +1352,18 @@ public partial class FormMain
     }
 
     /// <summary>
-    ///     取消窗口正常态与最大化时四周用于投影的 10px 留白与 6px 内容圆角，
-    ///     避免在深色或彩色页面背景旁露出一圈白色窗口底色边框。
+    ///     保持窗口内容始终铺满整个窗口，不保留用于投影的外围留白，
+    ///     避免在页面背景旁露出窗口底色边框。
     /// </summary>
     private void ApplyWindowEdgeLayout()
     {
         if (PanBack is null)
             return;
-        // 【修复】PanBack 留出 10px 会露出窗口底色（#fbfbfb），在页面旁边形成白边；统一铺满窗口并取消圆角
+        // 【修复】之前只把 Margin 改成 0，但 RectForm 裁剪矩形仍停留在旧的内缩尺寸，
+        // 导致右侧与底部继续被裁剪并露出 #fbfbfb 白边；现已移除裁剪元素，这里只确保铺满。
         var margin = new Thickness(0d);
         if (PanBack.Margin != margin)
             PanBack.Margin = margin;
-        const double radius = 0d;
-        if (!RectForm.RadiusX.Equals(radius))
-        {
-            RectForm.RadiusX = radius;
-            RectForm.RadiusY = radius;
-        }
-        if (PanBack.ActualWidth > 0d && PanBack.ActualHeight > 0d)
-            RectForm.Rect = new Rect(0d, 0d, PanBack.ActualWidth, PanBack.ActualHeight);
         UpdateCompositionBackground();
     }
 
