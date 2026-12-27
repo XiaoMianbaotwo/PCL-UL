@@ -1,10 +1,10 @@
 {
   "name": "PCL UL",
   "version": {
-    "base": "1.02.4",
+    "base": "1.02.5",
     "upstream": "2.12.1",
-    "suffix": "",
-    "code": 540
+    "suffix": "beta.1",
+    "code": 541
   },
   "licenses": [
     {
