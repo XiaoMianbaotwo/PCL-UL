@@ -1586,10 +1586,10 @@ public static class ModLaunch
             try
             {
                 var proxyAddress = new Uri(Config.Network.HttpProxy.CustomAddress);
-                dataList.Add(
-                    $"-D{(proxyAddress.Scheme.StartsWithF("https:") ? "https" : "http")}.proxyHost={proxyAddress.AbsoluteUri}");
-                dataList.Add(
-                    $"-D{(proxyAddress.Scheme.StartsWithF("https:") ? "https" : "http")}.proxyPort={proxyAddress.Port}");
+                // 【修复】proxyHost 应传主机名而不是完整 URI，否则 Java 会把 http://host:port/ 当成主机名导致代理失效
+                var proxyScheme = proxyAddress.Scheme.StartsWithF("https:") ? "https" : "http";
+                dataList.Add($"-D{proxyScheme}.proxyHost={proxyAddress.Host}");
+                dataList.Add($"-D{proxyScheme}.proxyPort={proxyAddress.Port}");
             }
             catch (Exception ex)
             {
@@ -1724,10 +1724,10 @@ public static class ModLaunch
             try
             {
                 var proxyAddress = new Uri(Config.Network.HttpProxy.CustomAddress);
-                dataList.Add(
-                    $"-D{(proxyAddress.Scheme.StartsWithF("https:") ? "https" : "http")}.proxyHost={proxyAddress.AbsoluteUri}");
-                dataList.Add(
-                    $"-D{(proxyAddress.Scheme.StartsWithF("https:") ? "https" : "http")}.proxyPort={proxyAddress.Port}");
+                // 【修复】proxyHost 应传主机名而不是完整 URI，否则 Java 会把 http://host:port/ 当成主机名导致代理失效
+                var proxyScheme = proxyAddress.Scheme.StartsWithF("https:") ? "https" : "http";
+                dataList.Add($"-D{proxyScheme}.proxyHost={proxyAddress.Host}");
+                dataList.Add($"-D{proxyScheme}.proxyPort={proxyAddress.Port}");
             }
             catch (Exception ex)
             {
