@@ -136,7 +136,9 @@ public class UpdatesGitHubReleaseModel : IUpdateSource
     private JsonObject GetRelease(UpdateChannel channel)
     {
         var releases = GetReleases();
-        var wantBeta = channel != UpdateChannel.stable;
+        var wantStableOnly = channel == UpdateChannel.stable;
+        JsonObject? best = null;
+        SemVer? bestVersion = null;
         JsonObject? fallback = null;
 
         foreach (var node in releases)
@@ -147,10 +149,31 @@ public class UpdatesGitHubReleaseModel : IUpdateSource
 
             fallback ??= release;
             var isPrerelease = release["prerelease"]?.GetValue<bool>() == true;
-            if (wantBeta == isPrerelease)
-                return release;
+            if (wantStableOnly && isPrerelease) continue;
+
+            // 【修复】旧实现按 prerelease 标记精确过滤，Beta 通道会忽略更新的正式版，
+            // 且列表顺序不一定按版本号排列；现在同一通道内按 SemVer 选出最高版本。
+            string versionName;
+            try
+            {
+                versionName = GetVersionName(release);
+            }
+            catch
+            {
+                continue;
+            }
+
+            if (!SemVer.TryParse(versionName, out var version) || version is null)
+                continue;
+            if (bestVersion is null || version > bestVersion)
+            {
+                best = release;
+                bestVersion = version;
+            }
         }
 
+        if (best is not null)
+            return best;
         if (fallback is not null)
             return fallback;
 

@@ -32,26 +32,21 @@ public static class UpdateManager
             return (int)Config.Update.UpdateChannel == 1;
         }
     }
-    
+
+    /// <summary>
+    ///     当前用户选择的更新通道。测试版通道可以收到 Beta 与更新的正式版，正式版通道只查询正式版。
+    /// </summary>
+    public static UpdateChannel CurrentUpdateChannel =>
+        // 【修复】旧实现用当前版本名是否包含 beta 决定查询通道，导致 Beta 版切回正式版后仍只查询 Beta；
+        // 这里改为完全按用户选择的更新通道查询，避免忽略更新的正式版或误推 Beta 版。
+        (int)Config.Update.UpdateChannel == 1 ? UpdateChannel.beta : UpdateChannel.stable;
+
     public static UpdateEnums.VersionStatus GetVersionStatus()
     {
         try
         {
-            if (IsCurrentVersionBeta && (int)Config.Update.UpdateChannel != 1)
-            {
-                var isNewerThanStable = remoteServer.IsLatest(UpdateChannel.stable,
-                    SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, SemVer.Parse(ModBase.versionBaseName),
-                    ModBase.versionCode);
-                var isBetaLatest = remoteServer.IsLatest(UpdateChannel.beta,
-                    SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, SemVer.Parse(ModBase.versionBaseName),
-                    ModBase.versionCode);
-                return isNewerThanStable && isBetaLatest
-                    ? UpdateEnums.VersionStatus.Latest
-                    : UpdateEnums.VersionStatus.NotLatest;
-            }
-
             return remoteServer.IsLatest(
-                IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
+                CurrentUpdateChannel,
                 SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, SemVer.Parse(ModBase.versionBaseName),
                 ModBase.versionCode)
                 ? UpdateEnums.VersionStatus.Latest
@@ -78,7 +73,7 @@ public static class UpdateManager
             try
             {
                 var version = remoteServer.GetLatestVersion(
-                    IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
+                    CurrentUpdateChannel,
                     SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64
                 );
 
@@ -106,11 +101,11 @@ public static class UpdateManager
                 // 下载：PCL UL 的 GitHub 源使用断点续传下载器，其他来源保留原有下载器
                 if (remoteServer.VersionSource is UpdatesGitHubReleaseModel githubSource)
                     loaders.AddRange(githubSource.GetResumableDownloadLoader(
-                        IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
+                        CurrentUpdateChannel,
                         SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, dlTargetPath));
                 else
                     loaders.AddRange(remoteServer.GetDownloadLoader(
-                        IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
+                        CurrentUpdateChannel,
                         SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, dlTargetPath));
                 // 下载器已经校验过 SHA256；这里保留一次兜底检查
                 loaders.Add(new ModLoader.LoaderTask<int, int>(Lang.Text("Update.Task.Check"), _ =>
